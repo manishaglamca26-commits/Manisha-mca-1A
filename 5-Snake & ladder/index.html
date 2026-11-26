@@ -1,0 +1,758 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Snake and Ladder Game</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            color: white;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 950px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 8px;
+            color: #ffd166;
+            text-shadow: 2px 3px 5px black;
+        }
+
+        .subtitle {
+            color: #ddd;
+            margin-bottom: 25px;
+        }
+
+        .game-layout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* Game Board */
+
+        .board {
+            width: min(90vw, 600px);
+            aspect-ratio: 1;
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            position: relative;
+            border: 8px solid #704214;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px black;
+        }
+
+        .cell {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: clamp(10px, 2vw, 16px);
+            color: #333;
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+
+        .cell:nth-child(odd) {
+            background: #fff1c1;
+        }
+
+        .cell:nth-child(even) {
+            background: #a8df8e;
+        }
+
+        .cell.special {
+            background: #ffe08a;
+        }
+
+        .number {
+            position: absolute;
+            top: 3px;
+            left: 4px;
+        }
+
+        /* Snake and Ladder SVG */
+
+        .connections {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .snake-body {
+            fill: none;
+            stroke: #df3030;
+            stroke-width: 22;
+            stroke-linecap: round;
+        }
+
+        .snake-head {
+            fill: #ed4444;
+            stroke: #8c1010;
+            stroke-width: 3;
+        }
+
+        .snake-eye {
+            fill: white;
+        }
+
+        .snake-pupil {
+            fill: #222;
+        }
+
+        .ladder-line {
+            stroke: #8b4513;
+            stroke-width: 13;
+            stroke-linecap: round;
+        }
+
+        .ladder-rung {
+            stroke: #e7a04a;
+            stroke-width: 8;
+            stroke-linecap: round;
+        }
+
+        /* Player Tokens */
+
+        .token {
+            position: absolute;
+            width: 3.5%;
+            height: 3.5%;
+            border-radius: 50%;
+            z-index: 5;
+            border: 2px solid white;
+            box-shadow: 0 2px 7px black;
+            transform: translate(-50%, -50%);
+            transition: left 0.4s ease, top 0.4s ease;
+        }
+
+        .red-token {
+            background: #ff3030;
+        }
+
+        .blue-token {
+            background: #1677ff;
+        }
+
+        /* Controls */
+
+        .controls {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 25px;
+            width: 250px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .turn {
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .dice {
+            width: 85px;
+            height: 85px;
+            margin: 15px auto;
+            background: white;
+            color: #222;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 55px;
+            box-shadow: 0 5px 12px black;
+            transition: transform 0.3s;
+        }
+
+        .dice.roll {
+            animation: rotateDice 0.5s;
+        }
+
+        @keyframes rotateDice {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .roll-btn, .reset-btn {
+            width: 100%;
+            padding: 13px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .roll-btn {
+            background: #ffd166;
+            color: #333;
+        }
+
+        .reset-btn {
+            background: #ff595e;
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .player-info {
+            text-align: left;
+            margin-top: 25px;
+            line-height: 2.2;
+        }
+
+        .red-text {
+            color: #ff595e;
+            font-weight: bold;
+        }
+
+        .blue-text {
+            color: #5da9ff;
+            font-weight: bold;
+        }
+
+        .message {
+            margin-top: 18px;
+            min-height: 45px;
+            color: #ffd166;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        @media(max-width: 650px) {
+            .game-layout {
+                gap: 20px;
+            }
+
+            .controls {
+                width: min(90vw, 400px);
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <h1>🐍 Snake & Ladder 🪜</h1>
+    <p class="subtitle">Roll the dice and race to reach 100!</p>
+
+    <div class="game-layout">
+
+        <!-- Game Board -->
+
+        <div class="board" id="board">
+
+            <svg class="connections"
+                 viewBox="0 0 1000 1000"
+                 preserveAspectRatio="none"
+                 id="connections">
+            </svg>
+
+            <div class="token red-token" id="redToken"></div>
+            <div class="token blue-token" id="blueToken"></div>
+
+        </div>
+
+        <!-- Game Controls -->
+
+        <div class="controls">
+
+            <div class="turn" id="turn">
+                🔴 Red Player's Turn
+            </div>
+
+            <div class="dice" id="dice">🎲</div>
+
+            <button class="roll-btn" id="rollBtn"
+                    onclick="rollDice()">
+                🎲 Roll Dice
+            </button>
+
+            <div class="player-info">
+
+                <p>🔴 <span class="red-text">Red Player</span></p>
+                <p>Position: <span id="redPosition">0</span></p>
+
+                <p>🔵 <span class="blue-text">Blue Player</span></p>
+                <p>Position: <span id="bluePosition">0</span></p>
+
+            </div>
+
+            <div class="message" id="message">
+                Let's start the game!
+            </div>
+
+            <button class="reset-btn" onclick="resetGame()">
+                ↻ Reset Game
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+    // Game variables
+
+    let redPosition = 0;
+    let bluePosition = 0;
+    let currentPlayer = "red";
+    let gameOver = false;
+
+    const snakes = {
+        99: 54,
+        70: 55,
+        52: 33,
+        25: 2,
+        95: 72
+    };
+
+    const ladders = {
+        6: 27,
+        11: 40,
+        17: 69,
+        46: 90,
+        63: 81
+    };
+
+    const board = document.getElementById("board");
+    const svg = document.getElementById("connections");
+
+    // Dice faces
+
+    const diceFaces = [
+        "⚀", "⚁", "⚂",
+        "⚃", "⚄", "⚅"
+    ];
+
+    // Convert square number to grid coordinates
+
+    function getCoordinates(number) {
+
+        let row = Math.floor((number - 1) / 10);
+        let col = (number - 1) % 10;
+
+        if (row % 2 === 1) {
+            col = 9 - col;
+        }
+
+        return {
+            x: col * 100 + 50,
+            y: 950 - row * 100
+        };
+    }
+
+    // Create 100 cells dynamically
+
+    function createBoard() {
+
+        for (let i = 100; i >= 1; i--) {
+
+            const cell = document.createElement("div");
+            cell.className = "cell";
+
+            const number = document.createElement("span");
+            number.className = "number";
+            number.textContent = i;
+
+            cell.appendChild(number);
+
+            if (snakes[i] || ladders[i]) {
+                cell.classList.add("special");
+            }
+
+            board.appendChild(cell);
+        }
+
+    }
+
+    // Draw a snake using SVG
+
+    function drawSnake(start, end) {
+
+        const a = getCoordinates(start);
+        const b = getCoordinates(end);
+
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+
+        const cx = (a.x + b.x) / 2 + dy * 0.22;
+        const cy = (a.y + b.y) / 2 - dx * 0.22;
+
+        const path = document.createElementNS(
+            "http://www.w3.org/2000/svg", "path"
+        );
+
+        path.setAttribute(
+            "d", `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`
+        );
+
+        path.setAttribute("class", "snake-body");
+        svg.appendChild(path);
+
+        // Snake head
+
+        const head = document.createElementNS(
+            "http://www.w3.org/2000/svg", "circle"
+        );
+
+        head.setAttribute("cx", a.x);
+        head.setAttribute("cy", a.y);
+        head.setAttribute("r", 27);
+        head.setAttribute("class", "snake-head");
+        svg.appendChild(head);
+
+        // Eyes
+
+        [-9, 9].forEach(offset => {
+
+            const eye = document.createElementNS(
+                "http://www.w3.org/2000/svg", "circle"
+            );
+
+            eye.setAttribute("cx", a.x + offset);
+            eye.setAttribute("cy", a.y - 5);
+            eye.setAttribute("r", 6);
+            eye.setAttribute("class", "snake-eye");
+
+            svg.appendChild(eye);
+
+            const pupil = document.createElementNS(
+                "http://www.w3.org/2000/svg", "circle"
+            );
+
+            pupil.setAttribute("cx", a.x + offset);
+            pupil.setAttribute("cy", a.y - 5);
+            pupil.setAttribute("r", 2.5);
+            pupil.setAttribute("class", "snake-pupil");
+
+            svg.appendChild(pupil);
+        });
+
+    }
+
+    // Draw a ladder using SVG
+
+    function drawLadder(start, end) {
+
+        const a = getCoordinates(start);
+        const b = getCoordinates(end);
+
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+
+        const length = Math.sqrt(dx * dx + dy * dy);
+
+        const offsetX = -dy / length * 17;
+        const offsetY = dx / length * 17;
+
+        // Two ladder sides
+
+        [-1, 1].forEach(side => {
+
+            const line = document.createElementNS(
+                "http://www.w3.org/2000/svg", "line"
+            );
+
+            line.setAttribute("x1", a.x + offsetX * side);
+            line.setAttribute("y1", a.y + offsetY * side);
+            line.setAttribute("x2", b.x + offsetX * side);
+            line.setAttribute("y2", b.y + offsetY * side);
+            line.setAttribute("class", "ladder-line");
+
+            svg.appendChild(line);
+
+        });
+
+        // Ladder rungs
+
+        for (let i = 0.12; i < 0.95; i += 0.13) {
+
+            const rung = document.createElementNS(
+                "http://www.w3.org/2000/svg", "line"
+            );
+
+            const x = a.x + dx * i;
+            const y = a.y + dy * i;
+
+            rung.setAttribute("x1", x + offsetX);
+            rung.setAttribute("y1", y + offsetY);
+            rung.setAttribute("x2", x - offsetX);
+            rung.setAttribute("y2", y - offsetY);
+            rung.setAttribute("class", "ladder-rung");
+
+            svg.appendChild(rung);
+        }
+
+    }
+
+    // Draw all snakes and ladders
+
+    function drawConnections() {
+
+        for (let start in snakes) {
+            drawSnake(Number(start), snakes[start]);
+        }
+
+        for (let start in ladders) {
+            drawLadder(Number(start), ladders[start]);
+        }
+
+    }
+
+    // Move player token
+
+    function moveToken(player, position) {
+
+        if (position === 0) {
+            const token = document.getElementById(player + "Token");
+            token.style.left = "2%";
+            token.style.top = "98%";
+            return;
+        }
+
+        const coordinates = getCoordinates(position);
+
+        const token = document.getElementById(player + "Token");
+
+        token.style.left = (coordinates.x / 10) + "%";
+        token.style.top = (coordinates.y / 10) + "%";
+    }
+
+    // Update player positions
+
+    function updatePositions() {
+
+        document.getElementById("redPosition").textContent =
+            redPosition;
+
+        document.getElementById("bluePosition").textContent =
+            bluePosition;
+
+        moveToken("red", redPosition);
+        moveToken("blue", bluePosition);
+    }
+
+    // Roll dice
+
+    function rollDice() {
+
+        if (gameOver) return;
+
+        const dice = document.getElementById("dice");
+        const rollBtn = document.getElementById("rollBtn");
+        const message = document.getElementById("message");
+
+        rollBtn.disabled = true;
+
+        dice.classList.remove("roll");
+        void dice.offsetWidth;
+        dice.classList.add("roll");
+
+        let count = 0;
+
+        const animation = setInterval(() => {
+
+            let random = Math.floor(Math.random() * 6) + 1;
+
+            dice.textContent = diceFaces[random - 1];
+
+            count++;
+
+            if (count === 10) {
+
+                clearInterval(animation);
+
+                let result = random;
+
+                playTurn(result);
+            }
+
+        }, 100);
+
+    }
+
+    // Play turn
+
+    function playTurn(result) {
+
+        let position;
+
+        if (currentPlayer === "red") {
+            position = redPosition;
+        } else {
+            position = bluePosition;
+        }
+
+        let newPosition = position + result;
+
+        let message = document.getElementById("message");
+
+        if (newPosition > 100) {
+
+            message.textContent =
+                "Rolled " + result +
+                ". Need an exact number to reach 100!";
+
+            switchPlayer();
+            return;
+        }
+
+        position = newPosition;
+
+        message.textContent =
+            (currentPlayer === "red" ? "Red" : "Blue") +
+            " player rolled " + result + "!";
+
+        if (currentPlayer === "red") {
+            redPosition = position;
+        } else {
+            bluePosition = position;
+        }
+
+        updatePositions();
+
+        setTimeout(() => {
+
+            if (snakes[position]) {
+
+                let destination = snakes[position];
+
+                message.textContent =
+                    "🐍 Oh no! Snake! " +
+                    position + " → " + destination;
+
+                position = destination;
+
+            } else if (ladders[position]) {
+
+                let destination = ladders[position];
+
+                message.textContent =
+                    "🪜 Great! Ladder! " +
+                    position + " → " + destination;
+
+                position = destination;
+            }
+
+            if (currentPlayer === "red") {
+                redPosition = position;
+            } else {
+                bluePosition = position;
+            }
+
+            updatePositions();
+
+            if (position === 100) {
+
+                message.textContent =
+                    "🏆 " +
+                    (currentPlayer === "red" ? "Red" : "Blue") +
+                    " Player Wins!";
+
+                document.getElementById("turn").textContent =
+                    "🎉 Game Over!";
+
+                gameOver = true;
+                return;
+            }
+
+            switchPlayer();
+
+        }, 500);
+
+    }
+
+    // Change player turn
+
+    function switchPlayer() {
+
+        currentPlayer =
+            currentPlayer === "red" ? "blue" : "red";
+
+        document.getElementById("turn").textContent =
+            currentPlayer === "red"
+            ? "🔴 Red Player's Turn"
+            : "🔵 Blue Player's Turn";
+
+        document.getElementById("rollBtn").disabled = false;
+    }
+
+    // Reset game
+
+    function resetGame() {
+
+        redPosition = 0;
+        bluePosition = 0;
+
+        currentPlayer = "red";
+        gameOver = false;
+
+        document.getElementById("dice").textContent = "🎲";
+
+        document.getElementById("turn").textContent =
+            "🔴 Red Player's Turn";
+
+        document.getElementById("message").textContent =
+            "Let's start the game!";
+
+        document.getElementById("rollBtn").disabled = false;
+
+        updatePositions();
+    }
+
+    // Initialize game
+
+    createBoard();
+    drawConnections();
+    updatePositions();
+
+</script>
+
+</body>
+</html>

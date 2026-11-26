@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Horizontal Cards</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: lightgray;
+            margin: 20px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 20px;
+            white-space: nowrap;
+        }
+
+        .card {
+            min-width: 200px;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px gray;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .card img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+        }
+
+        .card h3 {
+            color: darkblue;
+        }
+
+        .card p {
+            color: gray;
+            padding: 0 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>My 10 Cards</h2>
+
+    <div class="container">
+
+        <div class="card">
+            <img src="https://picsum.photos/id/1015/300/200">
+            <h3>Mountain</h3>
+            <p>Beautiful mountain view.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://picsum.photos/id/1016/300/200">
+            <h3>Nature</h3>
+            <p>Enjoy the beauty of nature.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://picsum.photos/id/1018/300/200">
+            <h3>Forest</h3>
+            <p>Explore the green forest.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://picsum.photos/id/1020/300/200">
+            <h3>River</h3>
+            <p>Relax near the river.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://picsum.photos/id/1024/300/200">
+            <h3>Animals</h3>
+            <p>Discover beautiful animals.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://picsum.photos/id/1035/300/200">
+            <h3>Waterfall</h3>
+            <p>Enjoy the flowing waterfall.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://picsum.photos/id/1036/300/200">
+            <h3>Beach</h3>
+            <p>Enjoy the peaceful beach.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://picsum.photos/id/1040/300/200">
+            <h3>Travel</h3>
+            <p>Explore new places.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://picsum.photos/id/1043/300/200">
+            <h3>Lake</h3>
+            <p>Beautiful lake scenery.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://picsum.photos/id/1050/300/200">
+            <h3>Adventure</h3>
+            <p>Experience new adventures.</p>
+        </div>
+
+    </div>
+
+</body>
+</html>

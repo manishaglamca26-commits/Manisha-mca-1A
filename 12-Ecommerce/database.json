@@ -1,0 +1,96 @@
+{
+  "users": [
+    {
+      "id": "u-admin",
+      "name": "Aarav Sharma (Seller)",
+      "email": "seller@novamart.in",
+      "password": "password123",
+      "role": "seller"
+    },
+    {
+      "id": "u-cust",
+      "name": "Priya Patel",
+      "email": "customer@novamart.in",
+      "password": "password123",
+      "role": "customer"
+    }
+  ],
+  "products": [
+    {
+      "id": "p-101",
+      "name": "Noise-Cancelling Wireless Headphones",
+      "category": "Electronics",
+      "price": 14999,
+      "stock": 18,
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+      "description": "Studio-grade active noise cancellation with 40-hour battery life and spatial audio."
+    },
+    {
+      "id": "p-102",
+      "name": "Minimalist Chronograph Watch",
+      "category": "Fashion",
+      "price": 8499,
+      "stock": 12,
+      "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
+      "description": "Sapphire crystal glass, brushed stainless steel case, and genuine leather strap."
+    },
+    {
+      "id": "p-103",
+      "name": "Mechanical RGB Keyboard (75%)",
+      "category": "Electronics",
+      "price": 6999,
+      "stock": 25,
+      "image": "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80",
+      "description": "Hot-swappable tactile switches with aircraft-grade aluminum frame and PBT keycaps."
+    },
+    {
+      "id": "p-104",
+      "name": "Ergonomic Mesh Office Chair",
+      "category": "Home & Living",
+      "price": 18500,
+      "stock": 6,
+      "image": "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?auto=format&fit=crop&w=800&q=80",
+      "description": "Dynamic lumbar support, breathable mesh backrest, and 4D adjustable armrests."
+    },
+    {
+      "id": "p-105",
+      "name": "Smart Fitness & Health Tracker",
+      "category": "Fitness",
+      "price": 4299,
+      "stock": 30,
+      "image": "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=800&q=80",
+      "description": "24/7 heart rate, SpO2 monitoring, built-in GPS, and 5ATM water resistance."
+    },
+    {
+      "id": "p-106",
+      "name": "Pour-Over Ceramic Coffee Dripper Set",
+      "category": "Home & Living",
+      "price": 2499,
+      "stock": 14,
+      "image": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
+      "description": "Handcrafted matte stoneware dripper and thermal carafe for barista-level brewing."
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-89412",
+      "userEmail": "customer@novamart.in",
+      "customerName": "Priya Patel",
+      "address": "42 MG Road, Indiranagar, Bengaluru, Karnataka 560038",
+      "paymentMethod": "UPI (GPay / PhonePe)",
+      "date": "26 Nov 2026, 02:30 PM",
+      "subtotal": 14999,
+      "gst": 2699.82,
+      "total": 17698.82,
+      "status": "Confirmed & Paid",
+      "items": [
+        {
+          "id": "p-101",
+          "name": "Noise-Cancelling Wireless Headphones",
+          "price": 14999,
+          "qty": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniAtlas — Global University Directory</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+            },
+            editorial: {
+              bg: '#F8FAFC',
+              border: '#E2E8F0',
+              indigo: '#4F46E5',
+              amber: '#D97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-editorial-bg text-navy-900 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-editorial-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-navy-900 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="graduation-cap" class="w-5 h-5 text-amber-400"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-navy-900">UniAtlas</span>
+          <span class="hidden sm:inline-block text-xs font-medium text-slate-400 ml-2 pl-2 border-l border-slate-200">Global Academic Index</span>
+        </div>
+      </div>
+
+      <!-- Live API Status Pill -->
+      <div id="api-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-600 transition-all">
+        <span id="api-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <span id="api-status-text" class="font-mono text-[11px]">Initializing API...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Search & Discovery Section -->
+  <section class="relative bg-white border-b border-editorial-border overflow-hidden">
+    <!-- Subtle Editorial Grid Pattern Background -->
+    <div class="absolute inset-0 bg-[radial-gradient(#E2E8F0_1px,transparent_1px)] [background-size:20px_20px] opacity-50 pointer-events-none"></div>
+    
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 text-center">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold mb-4">
+        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+        <span>Worldwide Higher Education Directory</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-navy-900 mb-3">
+        Explore Universities Across the Globe
+      </h1>
+      <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mb-8 leading-relaxed">
+        Enter any country to inspect accredited institutions, official web portals, domain registries, and regional state or province distributions in real time.
+      </p>
+
+      <!-- Country Search Form -->
+      <form id="country-search-form" class="max-w-2xl mx-auto">
+        <div class="relative flex flex-col sm:flex-row gap-2 p-2 bg-white rounded-2xl border border-slate-300 shadow-lg shadow-slate-200/50 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all">
+          <div class="relative flex-1 flex items-center">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 ml-3 shrink-0"></i>
+            <input
+              type="text"
+              id="country-input"
+              list="country-suggestions"
+              placeholder="Enter country name (e.g., India, United States, Germany)..."
+              autocomplete="off"
+              class="w-full pl-3 pr-9 py-2.5 text-sm sm:text-base font-medium text-navy-900 placeholder:text-slate-400 bg-transparent focus:outline-none"
+              required
+            />
+            <button
+              type="button"
+              id="clear-country-btn"
+              title="Clear input"
+              class="hidden absolute right-2 p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <button
+            type="submit"
+            id="search-submit-btn"
+            class="px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-indigo-600 active:scale-[0.99] text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+          >
+            <span>Explore</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Country Datalist for Native Autocomplete -->
+        <datalist id="country-suggestions">
+          <option value="United States"></option>
+          <option value="India"></option>
+          <option value="United Kingdom"></option>
+          <option value="Canada"></option>
+          <option value="Germany"></option>
+          <option value="Australia"></option>
+          <option value="Japan"></option>
+          <option value="France"></option>
+          <option value="Brazil"></option>
+          <option value="South Korea"></option>
+          <option value="Netherlands"></option>
+          <option value="Sweden"></option>
+          <option value="Switzerland"></option>
+          <option value="Italy"></option>
+          <option value="Spain"></option>
+          <option value="Singapore"></option>
+          <option value="China"></option>
+          <option value="Mexico"></option>
+          <option value="South Africa"></option>
+          <option value="United Arab Emirates"></option>
+        </datalist>
+      </form>
+
+      <!-- Quick-Select Country Pills -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <span class="text-xs font-medium text-slate-400 mr-1">Popular:</span>
+        <button type="button" data-country="India" class="quick-country-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-colors">
+          🇮🇳 India
+        </button>
+        <button type="button" data-country="United States" class="quick-country-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-colors">
+          🇺🇸 United States
+        </button>
+        <button type="button" data-country="United Kingdom" class="quick-country-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-colors">
+          🇬🇧 United Kingdom
+        </button>
+        <button type="button" data-country="Canada" class="quick-country-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-colors">
+          🇨🇦 Canada
+        </button>
+        <button type="button" data-country="Germany" class="quick-country-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-colors">
+          🇩🇪 Germany
+        </button>
+        <button type="button" data-country="Australia" class="quick-country-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-colors">
+          🇦🇺 Australia
+        </button>
+        <button type="button" data-country="Japan" class="quick-country-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-colors">
+          🇯🇵 Japan
+        </button>
+        <button type="button" data-country="France" class="quick-country-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-colors">
+          🇫🇷 France
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Metrics & Stats Strip -->
+    <div id="stats-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white rounded-xl border border-editorial-border p-4 flex items-center justify-between shadow-xs">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Country</p>
+          <p id="stat-country" class="text-lg sm:text-xl font-bold text-navy-900 mt-0.5">—</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <i data-lucide="map-pin" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-editorial-border p-4 flex items-center justify-between shadow-xs">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Universities Indexed</p>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <p id="stat-total" class="text-lg sm:text-xl font-bold font-mono text-navy-900">0</p>
+            <span id="stat-filtered-badge" class="hidden text-xs font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
+              Showing <span id="stat-filtered-count">0</span>
+            </span>
+          </div>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <i data-lucide="building-2" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-editorial-border p-4 flex items-center justify-between shadow-xs">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">States / Provinces</p>
+          <p id="stat-states" class="text-lg sm:text-xl font-bold font-mono text-navy-900 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secondary Filter, Sort & View Controls Toolbar -->
+    <div id="controls-toolbar" class="bg-white rounded-2xl border border-editorial-border p-4 mb-6 shadow-xs">
+      <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+        
+        <!-- Left Filters: Keyword & State/Province -->
+        <div class="flex flex-col sm:flex-row gap-3 flex-1">
+          <!-- Secondary Search Input -->
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="filter" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="filter-keyword"
+              placeholder="Filter by university name or domain..."
+              class="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition-all"
+            />
+          </div>
+
+          <!-- State / Province Dropdown -->
+          <div class="relative sm:w-64">
+            <i data-lucide="map" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <select
+              id="filter-state"
+              class="w-full pl-9 pr-8 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none appearance-none cursor-pointer transition-all"
+            >
+              <option value="ALL">All States / Provinces</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+        </div>
+
+        <!-- Right Controls: Sort, Reset & View Toggle -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+          <!-- Sort Select -->
+          <div class="relative">
+            <select
+              id="sort-select"
+              aria-label="Sort universities"
+              class="pl-3 pr-8 py-2 text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-slate-300 focus:border-indigo-500 focus:outline-none appearance-none cursor-pointer"
+            >
+              <option value="name-asc">Name (A → Z)</option>
+              <option value="name-desc">Name (Z → A)</option>
+              <option value="state-asc">State / Province (A → Z)</option>
+            </select>
+            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+
+          <!-- Reset Filters Button -->
+          <button
+            type="button"
+            id="reset-filters-btn"
+            class="hidden px-3 py-2 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors cursor-pointer"
+          >
+            Reset Filters
+          </button>
+
+          <!-- View Switcher (Grid vs Table) -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <button
+              type="button"
+              id="view-grid-btn"
+              title="Card Grid View"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-navy-900 shadow-xs transition-all cursor-pointer"
+            >
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              <span>Grid</span>
+            </button>
+            <button
+              type="button"
+              id="view-table-btn"
+              title="Compact Table View"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-900 transition-all cursor-pointer"
+            >
+              <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+              <span>Table</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton State -->
+    <div id="loading-state" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- 6 Skeleton Cards -->
+      <div class="bg-white rounded-2xl border border-editorial-border p-5 animate-pulse">
+        <div class="flex justify-between items-start mb-4">
+          <div class="h-5 bg-slate-200 rounded-md w-24"></div>
+          <div class="h-5 bg-slate-100 rounded-md w-10"></div>
+        </div>
+        <div class="h-6 bg-slate-200 rounded-md w-4/5 mb-2"></div>
+        <div class="h-6 bg-slate-200 rounded-md w-3/5 mb-6"></div>
+        <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+          <div class="h-4 bg-slate-100 rounded w-32"></div>
+          <div class="h-8 bg-slate-200 rounded-lg w-24"></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-editorial-border p-5 animate-pulse">
+        <div class="flex justify-between items-start mb-4">
+          <div class="h-5 bg-slate-200 rounded-md w-28"></div>
+          <div class="h-5 bg-slate-100 rounded-md w-10"></div>
+        </div>
+        <div class="h-6 bg-slate-200 rounded-md w-3/4 mb-2"></div>
+        <div class="h-6 bg-slate-200 rounded-md w-1/2 mb-6"></div>
+        <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+          <div class="h-4 bg-slate-100 rounded w-36"></div>
+          <div class="h-8 bg-slate-200 rounded-lg w-24"></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-editorial-border p-5 animate-pulse">
+        <div class="flex justify-between items-start mb-4">
+          <div class="h-5 bg-slate-200 rounded-md w-20"></div>
+          <div class="h-5 bg-slate-100 rounded-md w-10"></div>
+        </div>
+        <div class="h-6 bg-slate-200 rounded-md w-5/6 mb-2"></div>
+        <div class="h-6 bg-slate-200 rounded-md w-2/3 mb-6"></div>
+        <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+          <div class="h-4 bg-slate-100 rounded w-28"></div>
+          <div class="h-8 bg-slate-200 rounded-lg w-24"></div>
+        </div>
+      </div>
+      <div class="hidden md:block bg-white rounded-2xl border border-editorial-border p-5 animate-pulse">
+        <div class="flex justify-between items-start mb-4">
+          <div class="h-5 bg-slate-200 rounded-md w-24"></div>
+          <div class="h-5 bg-slate-100 rounded-md w-10"></div>
+        </div>
+        <div class="h-6 bg-slate-200 rounded-md w-4/5 mb-2"></div>
+        <div class="h-6 bg-slate-200 rounded-md w-3/5 mb-6"></div>
+        <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+          <div class="h-4 bg-slate-100 rounded w-32"></div>
+          <div class="h-8 bg-slate-200 rounded-lg w-24"></div>
+        </div>
+      </div>
+      <div class="hidden lg:block bg-white rounded-2xl border border-editorial-border p-5 animate-pulse">
+        <div class="flex justify-between items-start mb-4">
+          <div class="h-5 bg-slate-200 rounded-md w-28"></div>
+          <div class="h-5 bg-slate-100 rounded-md w-10"></div>
+        </div>
+        <div class="h-6 bg-slate-200 rounded-md w-3/4 mb-2"></div>
+        <div class="h-6 bg-slate-200 rounded-md w-1/2 mb-6"></div>
+        <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+          <div class="h-4 bg-slate-100 rounded w-36"></div>
+          <div class="h-8 bg-slate-200 rounded-lg w-24"></div>
+        </div>
+      </div>
+      <div class="hidden lg:block bg-white rounded-2xl border border-editorial-border p-5 animate-pulse">
+        <div class="flex justify-between items-start mb-4">
+          <div class="h-5 bg-slate-200 rounded-md w-20"></div>
+          <div class="h-5 bg-slate-100 rounded-md w-10"></div>
+        </div>
+        <div class="h-6 bg-slate-200 rounded-md w-5/6 mb-2"></div>
+        <div class="h-6 bg-slate-200 rounded-md w-2/3 mb-6"></div>
+        <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+          <div class="h-4 bg-slate-100 rounded w-28"></div>
+          <div class="h-8 bg-slate-200 rounded-lg w-24"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty / Error State -->
+    <div id="empty-state" class="hidden bg-white rounded-2xl border border-editorial-border p-12 text-center max-w-xl mx-auto my-6">
+      <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="search-x" class="w-7 h-7"></i>
+      </div>
+      <h3 id="empty-title" class="text-lg font-bold text-navy-900 mb-1.5">No universities found</h3>
+      <p id="empty-desc" class="text-sm text-slate-500 mb-6 leading-relaxed">
+        We couldn't find any institutions matching your current search or filter criteria.
+      </p>
+      <button
+        type="button"
+        id="empty-action-btn"
+        class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-indigo-600 text-white text-sm font-semibold transition-colors cursor-pointer"
+      >
+        Clear Active Filters
+      </button>
+    </div>
+
+    <!-- Results: Responsive Card Grid View -->
+    <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+    <!-- Results: Compact Table View -->
+    <div id="results-table-wrapper" class="hidden bg-white rounded-2xl border border-editorial-border overflow-hidden shadow-xs">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 border-b border-editorial-border text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-5">Institution Name</th>
+              <th class="py-3.5 px-4">State / Province</th>
+              <th class="py-3.5 px-4">Domain</th>
+              <th class="py-3.5 px-5 text-right">Official Website</th>
+            </tr>
+          </thead>
+          <tbody id="results-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pagination Bar -->
+    <div id="pagination-bar" class="hidden mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-editorial-border px-5 py-3.5">
+      <p id="pagination-info" class="text-xs sm:text-sm text-slate-600 font-medium">
+        Showing <span class="font-mono font-semibold text-navy-900">1–24</span> of <span class="font-mono font-semibold text-navy-900">0</span>
+      </p>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="prev-page-btn"
+          class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1 cursor-pointer"
+        >
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          <span>Previous</span>
+        </button>
+        <span id="page-indicator" class="px-3 py-1.5 rounded-lg bg-slate-100 font-mono text-xs font-semibold text-navy-900">
+          Page 1 of 1
+        </span>
+        <button
+          type="button"
+          id="next-page-btn"
+          class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1 cursor-pointer"
+        >
+          <span>Next</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="bg-white border-t border-editorial-border py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>
+        <span class="font-semibold text-navy-900">UniAtlas</span> — Open Global Higher Education Directory.
+      </p>
+      <p class="font-mono text-[11px] text-slate-400">
+        Powered by Hipolabs Universities API & Hipo Open Dataset
+      </p>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    /**
+     * UniAtlas Application State & Resilient API Engine
+     */
+    const state = {
+      currentCountry: 'India',
+      rawUniversities: [],
+      filteredUniversities: [],
+      keywordFilter: '',
+      stateFilter: 'ALL',
+      sortBy: 'name-asc',
+      viewMode: 'grid', // 'grid' | 'table'
+      currentPage: 1,
+      pageSize: 24,
+      cachedFullDataset: null, // In-memory cache for GitHub raw fallback
+      dataSourceLabel: 'Initializing...',
+      dataSourceStatus: 'loading' // 'live' | 'mirror' | 'loading' | 'error'
+    };
+
+    // DOM Element References
+    const dom = {
+      countryForm: document.getElementById('country-search-form'),
+      countryInput: document.getElementById('country-input'),
+      clearCountryBtn: document.getElementById('clear-country-btn'),
+      quickCountryPills: document.querySelectorAll('.quick-country-pill'),
+      apiStatusDot: document.getElementById('api-status-dot'),
+      apiStatusText: document.getElementById('api-status-text'),
+      statCountry: document.getElementById('stat-country'),
+      statTotal: document.getElementById('stat-total'),
+      statFilteredBadge: document.getElementById('stat-filtered-badge'),
+      statFilteredCount: document.getElementById('stat-filtered-count'),
+      statStates: document.getElementById('stat-states'),
+      filterKeyword: document.getElementById('filter-keyword'),
+      filterState: document.getElementById('filter-state'),
+      sortSelect: document.getElementById('sort-select'),
+      resetFiltersBtn: document.getElementById('reset-filters-btn'),
+      viewGridBtn: document.getElementById('view-grid-btn'),
+      viewTableBtn: document.getElementById('view-table-btn'),
+      loadingState: document.getElementById('loading-state'),
+      emptyState: document.getElementById('empty-state'),
+      emptyTitle: document.getElementById('empty-title'),
+      emptyDesc: document.getElementById('empty-desc'),
+      emptyActionBtn: document.getElementById('empty-action-btn'),
+      resultsGrid: document.getElementById('results-grid'),
+      resultsTableWrapper: document.getElementById('results-table-wrapper'),
+      resultsTableBody: document.getElementById('results-table-body'),
+      paginationBar: document.getElementById('pagination-bar'),
+      paginationInfo: document.getElementById('pagination-info'),
+      pageIndicator: document.getElementById('page-indicator'),
+      prevPageBtn: document.getElementById('prev-page-btn'),
+      nextPageBtn: document.getElementById('next-page-btn'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    /**
+     * Show non-intrusive toast notification
+     */
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      const isSuccess = type === 'success';
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${
+        isSuccess
+          ? 'bg-navy-900 text-white border-navy-800'
+          : 'bg-red-600 text-white border-red-700'
+      }`;
+      toast.innerHTML = `
+        <i data-lucide="${isSuccess ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 ${isSuccess ? 'text-emerald-400' : 'text-white'} shrink-0"></i>
+        <span>${escapeHTML(message)}</span>
+      `;
+      dom.toastContainer.appendChild(toast);
+      lucide.createIcons({ nodes: [toast] });
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    /**
+     * Safe HTML escaping utility
+     */
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * Clipboard copy helper using document.execCommand('copy') for iframe compatibility
+     */
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied URL: ${text}`);
+      } catch (err) {
+        showToast('Unable to copy link', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    /**
+     * Update top-right API source status pill
+     */
+    function updateApiStatus(status, label) {
+      state.dataSourceStatus = status;
+      state.dataSourceLabel = label;
+      dom.apiStatusText.textContent = label;
+
+      dom.apiStatusDot.className = 'w-2 h-2 rounded-full';
+      if (status === 'live') {
+        dom.apiStatusDot.classList.add('bg-emerald-500', 'animate-pulse');
+      } else if (status === 'mirror') {
+        dom.apiStatusDot.classList.add('bg-indigo-500');
+      } else if (status === 'loading') {
+        dom.apiStatusDot.classList.add('bg-amber-400', 'animate-ping');
+      } else {
+        dom.apiStatusDot.classList.add('bg-red-500');
+      }
+    }
+
+    /**
+     * Helper fetch with timeout
+     */
+    async function fetchWithTimeout(url, timeoutMs = 4500) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        clearTimeout(id);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
+      } catch (err) {
+        clearTimeout(id);
+        throw err;
+      }
+    }
+
+    /**
+     * Normalize country input for common aliases (e.g., USA -> United States, UK -> United Kingdom)
+     */
+    function normalizeCountryQuery(input) {
+      const trimmed = input.trim();
+      const lower = trimmed.toLowerCase();
+      const aliases = {
+        'usa': 'United States',
+        'us': 'United States',
+        'u.s.': 'United States',
+        'u.s.a.': 'United States',
+        'america': 'United States',
+        'uk': 'United Kingdom',
+        'u.k.': 'United Kingdom',
+        'great britain': 'United Kingdom',
+        'england': 'United Kingdom',
+        'uae': 'United Arab Emirates',
+        'korea': 'South Korea',
+        'south korea': 'Korea, Republic of'
+      };
+      return aliases[lower] || trimmed;
+    }
+
+    /**
+     * Multi-Tier Resilient University Fetcher
+     * 1. Attempts HTTPS Hipolabs API
+     * 2. Attempts HTTP Hipolabs API (if page protocol permits)
+     * 3. Falls back to official Hipo GitHub Raw JSON Dataset over HTTPS (with in-memory caching)
+     */
+    async function fetchUniversitiesByCountry(rawCountryInput) {
+      const queryCountry = normalizeCountryQuery(rawCountryInput);
+      const encodedCountry = encodeURIComponent(queryCountry);
+
+      setLoadingUI(true);
+      updateApiStatus('loading', 'Fetching directory...');
+
+      // Tier 1: HTTPS Hipolabs API
+      try {
+        const data = await fetchWithTimeout(`https://universities.hipolabs.com/search?country=${encodedCountry}`, 3500);
+        if (Array.isArray(data)) {
+          updateApiStatus('live', 'Live API • Hipolabs');
+          return { data, resolvedCountry: queryCountry };
+        }
+      } catch (_) {
+        // Proceed to Tier 2
+      }
+
+      // Tier 2: HTTP Hipolabs API (only if browser allows or non-HTTPS context)
+      if (window.location.protocol === 'http:') {
+        try {
+          const data = await fetchWithTimeout(`http://universities.hipolabs.com/search?country=${encodedCountry}`, 3500);
+          if (Array.isArray(data)) {
+            updateApiStatus('live', 'Live API • Hipolabs');
+            return { data, resolvedCountry: queryCountry };
+          }
+        } catch (_) {
+          // Proceed to Tier 3
+        }
+      }
+
+      // Tier 3: Official Hipo Open Dataset over HTTPS (cached in memory)
+      try {
+        if (!state.cachedFullDataset) {
+          updateApiStatus('loading', 'Syncing Hipo Dataset...');
+          const fullList = await fetchWithTimeout(
+            'https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json',
+            12000
+          );
+          if (Array.isArray(fullList)) {
+            state.cachedFullDataset = fullList;
+          } else {
+            throw new Error('Invalid dataset structure');
+          }
+        }
+
+        const needle = queryCountry.toLowerCase();
+        // Exact match first, then partial match if needed
+        let matches = state.cachedFullDataset.filter(
+          (u) => u.country && u.country.toLowerCase() === needle
+        );
+
+        if (matches.length === 0) {
+          matches = state.cachedFullDataset.filter(
+            (u) => u.country && u.country.toLowerCase().includes(needle)
+          );
+        }
+
+        // Deduplicate entries that appear identically in raw JSON
+        const seen = new Set();
+        const deduped = [];
+        for (const item of matches) {
+          const key = `${item.name}|${item['state-province'] || ''}|${(item.web_pages && item.web_pages[0]) || ''}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            deduped.push(item);
+          }
+        }
+
+        const displayCountry = deduped.length > 0 ? deduped[0].country : queryCountry;
+        updateApiStatus('mirror', 'Verified Mirror • Hipo Dataset');
+        return { data: deduped, resolvedCountry: displayCountry };
+      } catch (err) {
+        updateApiStatus('error', 'Connection Error');
+        throw err;
+      }
+    }
+
+    /**
+     * Load a country and populate secondary filters & views
+     */
+    async function loadCountry(countryName) {
+      const cleaned = countryName.trim();
+      if (!cleaned) return;
+
+      state.currentCountry = cleaned;
+      dom.countryInput.value = cleaned;
+      toggleClearCountryBtn();
+
+      // Highlight matching quick pill
+      dom.quickCountryPills.forEach((pill) => {
+        const isMatch = pill.dataset.country.toLowerCase() === cleaned.toLowerCase();
+        pill.classList.toggle('bg-indigo-600', isMatch);
+        pill.classList.toggle('text-white', isMatch);
+        pill.classList.toggle('border-indigo-600', isMatch);
+        pill.classList.toggle('bg-slate-100', !isMatch);
+        pill.classList.toggle('text-slate-700', !isMatch);
+      });
+
+      // Reset secondary filters
+      state.keywordFilter = '';
+      state.stateFilter = 'ALL';
+      state.currentPage = 1;
+      dom.filterKeyword.value = '';
+
+      try {
+        const { data, resolvedCountry } = await fetchUniversitiesByCountry(cleaned);
+        state.rawUniversities = data;
+        state.currentCountry = resolvedCountry;
+        dom.countryInput.value = resolvedCountry;
+
+        populateStateFilterDropdown(data);
+        applyFiltersAndRender();
+      } catch (error) {
+        setLoadingUI(false);
+        state.rawUniversities = [];
+        state.filteredUniversities = [];
+        updateStatsUI();
+        showEmptyState(
+          'Unable to reach university directory',
+          'Please check your internet connection and try searching again.',
+          'Retry Search',
+          () => loadCountry(cleaned)
+        );
+      }
+    }
+
+    /**
+     * Dynamically extract unique states/provinces for the current country
+     */
+    function populateStateFilterDropdown(universities) {
+      const stateCounts = new Map();
+      let unspecifiedCount = 0;
+
+      universities.forEach((uni) => {
+        const sp = uni['state-province'] ? uni['state-province'].trim() : '';
+        if (sp) {
+          stateCounts.set(sp, (stateCounts.get(sp) || 0) + 1);
+        } else {
+          unspecifiedCount++;
+        }
+      });
+
+      const sortedStates = Array.from(stateCounts.keys()).sort((a, b) => a.localeCompare(b));
+
+      let optionsHTML = `<option value="ALL">All States / Provinces (${universities.length})</option>`;
+      sortedStates.forEach((st) => {
+        optionsHTML += `<option value="${escapeHTML(st)}">${escapeHTML(st)} (${stateCounts.get(st)})</option>`;
+      });
+
+      if (unspecifiedCount > 0) {
+        optionsHTML += `<option value="UNSPECIFIED">State Not Listed (${unspecifiedCount})</option>`;
+      }
+
+      dom.filterState.innerHTML = optionsHTML;
+      dom.statStates.textContent = sortedStates.length.toLocaleString();
+    }
+
+    /**
+     * Apply keyword filter, state/province filter, and sorting
+     */
+    function applyFiltersAndRender() {
+      setLoadingUI(false);
+
+      const kw = state.keywordFilter.trim().toLowerCase();
+      const selectedState = state.stateFilter;
+
+      let results = state.rawUniversities.filter((uni) => {
+        // State filter check
+        const uniState = uni['state-province'] ? uni['state-province'].trim() : '';
+        if (selectedState === 'UNSPECIFIED' && uniState !== '') return false;
+        if (selectedState !== 'ALL' && selectedState !== 'UNSPECIFIED' && uniState !== selectedState) return false;
+
+        // Keyword filter check (name or domain)
+        if (kw) {
+          const nameMatch = uni.name && uni.name.toLowerCase().includes(kw);
+          const domainMatch = Array.isArray(uni.domains) && uni.domains.some((d) => d.toLowerCase().includes(kw));
+          const stateMatch = uniState.toLowerCase().includes(kw);
+          if (!nameMatch && !domainMatch && !stateMatch) return false;
+        }
+
+        return true;
+      });
+
+      // Sorting
+      results.sort((a, b) => {
+        if (state.sortBy === 'name-asc') {
+          return (a.name || '').localeCompare(b.name || '');
+        } else if (state.sortBy === 'name-desc') {
+          return (b.name || '').localeCompare(a.name || '');
+        } else if (state.sortBy === 'state-asc') {
+          const sa = a['state-province'] || 'zzzzzz';
+          const sb = b['state-province'] || 'zzzzzz';
+          const cmp = sa.localeCompare(sb);
+          return cmp !== 0 ? cmp : (a.name || '').localeCompare(b.name || '');
+        }
+        return 0;
+      });
+
+      state.filteredUniversities = results;
+
+      // Toggle Reset Filters button visibility
+      const hasActiveFilters = kw !== '' || selectedState !== 'ALL';
+      dom.resetFiltersBtn.classList.toggle('hidden', !hasActiveFilters);
+
+      updateStatsUI();
+      renderCurrentPage();
+    }
+
+    /**
+     * Update Stats Bar numbers
+     */
+    function updateStatsUI() {
+      dom.statCountry.textContent = state.currentCountry || '—';
+      dom.statTotal.textContent = state.rawUniversities.length.toLocaleString();
+
+      const isFiltered = state.filteredUniversities.length !== state.rawUniversities.length;
+      dom.statFilteredBadge.classList.toggle('hidden', !isFiltered);
+      dom.statFilteredCount.textContent = state.filteredUniversities.length.toLocaleString();
+    }
+
+    /**
+     * Render paginated results in either Card Grid or Compact Table view
+     */
+    function renderCurrentPage() {
+      const totalItems = state.filteredUniversities.length;
+
+      if (totalItems === 0) {
+        dom.resultsGrid.classList.add('hidden');
+        dom.resultsTableWrapper.classList.add('hidden');
+        dom.paginationBar.classList.add('hidden');
+
+        if (state.rawUniversities.length === 0) {
+          showEmptyState(
+            `No institutions found for "${state.currentCountry}"`,
+            'Check the spelling of the country name or select one of the popular countries above.',
+            'Explore India',
+            () => loadCountry('India')
+          );
+        } else {
+          showEmptyState(
+            'No matching universities',
+            'No institutions matched your current keyword or state/province filter.',
+            'Clear Active Filters',
+            resetSecondaryFilters
+          );
+        }
+        return;
+      }
+
+      dom.emptyState.classList.add('hidden');
+
+      const totalPages = Math.ceil(totalItems / state.pageSize);
+      if (state.currentPage > totalPages) state.currentPage = totalPages;
+      if (state.currentPage < 1) state.currentPage = 1;
+
+      const startIdx = (state.currentPage - 1) * state.pageSize;
+      const endIdx = Math.min(startIdx + state.pageSize, totalItems);
+      const pageItems = state.filteredUniversities.slice(startIdx, endIdx);
+
+      if (state.viewMode === 'grid') {
+        dom.resultsTableWrapper.classList.add('hidden');
+        dom.resultsGrid.classList.remove('hidden');
+        renderGridCards(pageItems);
+      } else {
+        dom.resultsGrid.classList.add('hidden');
+        dom.resultsTableWrapper.classList.remove('hidden');
+        renderTableRows(pageItems);
+      }
+
+      // Pagination UI
+      dom.paginationBar.classList.remove('hidden');
+      dom.paginationInfo.innerHTML = `Showing <span class="font-mono font-semibold text-navy-900">${(startIdx + 1).toLocaleString()}–${endIdx.toLocaleString()}</span> of <span class="font-mono font-semibold text-navy-900">${totalItems.toLocaleString()}</span> institutions`;
+      dom.pageIndicator.textContent = `Page ${state.currentPage} of ${totalPages}`;
+      dom.prevPageBtn.disabled = state.currentPage <= 1;
+      dom.nextPageBtn.disabled = state.currentPage >= totalPages;
+
+      lucide.createIcons();
+    }
+
+    /**
+     * Render University Cards
+     */
+    function renderGridCards(items) {
+      dom.resultsGrid.innerHTML = items
+        .map((uni) => {
+          const name = escapeHTML(uni.name || 'Unnamed Institution');
+          const rawState = uni['state-province'] ? uni['state-province'].trim() : '';
+          const stateBadge = rawState
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                 <i data-lucide="map-pin" class="w-3 h-3 text-indigo-500 shrink-0"></i>
+                 <span class="truncate max-w-[180px]">${escapeHTML(rawState)}</span>
+               </span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200/70">
+                 <span>State Not Listed</span>
+               </span>`;
+
+          const alphaCode = escapeHTML(uni.alpha_two_code || '');
+          const countryName = escapeHTML(uni.country || state.currentCountry);
+          const primaryUrl = Array.isArray(uni.web_pages) && uni.web_pages.length > 0 ? uni.web_pages[0] : '';
+          const domain = Array.isArray(uni.domains) && uni.domains.length > 0 ? uni.domains[0] : '';
+
+          const safeHref = primaryUrl.startsWith('http://') || primaryUrl.startsWith('https://')
+            ? escapeHTML(primaryUrl)
+            : primaryUrl
+              ? `https://${escapeHTML(primaryUrl)}`
+              : '';
+
+          return `
+            <article class="group bg-white rounded-2xl border border-editorial-border hover:border-indigo-300 p-5 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-200">
+              <div>
+                <!-- Top Row: State Badge & Alpha-2 Code -->
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                  ${stateBadge}
+                  ${alphaCode ? `<span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">${alphaCode}</span>` : ''}
+                </div>
+
+                <!-- University Name -->
+                <h2 class="text-base sm:text-[17px] font-bold text-navy-900 group-hover:text-indigo-700 leading-snug mb-2 transition-colors">
+                  ${name}
+                </h2>
+
+                <!-- Country Subtitle -->
+                <p class="text-xs font-medium text-slate-500 flex items-center gap-1.5 mb-5">
+                  <i data-lucide="globe-2" class="w-3.5 h-3.5 text-slate-400"></i>
+                  <span>${countryName}</span>
+                </p>
+              </div>
+
+              <!-- Footer: Domain Pill + Website & Copy Actions -->
+              <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  ${
+                    domain
+                      ? `<span class="inline-block max-w-full truncate font-mono text-xs text-slate-600 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200/80" title="${escapeHTML(domain)}">
+                           ${escapeHTML(domain)}
+                         </span>`
+                      : `<span class="text-xs text-slate-400 italic">No domain listed</span>`
+                  }
+                </div>
+
+                ${
+                  safeHref
+                    ? `<div class="flex items-center gap-1.5 shrink-0">
+                         <button
+                           type="button"
+                           onclick="copyToClipboard('${safeHref.replace(/'/g, "\\'")}')"
+                           title="Copy website URL"
+                           class="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-navy-900 hover:bg-slate-50 transition-colors cursor-pointer"
+                         >
+                           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                         </button>
+                         <a
+                           href="${safeHref}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-900 hover:bg-indigo-600 text-white text-xs font-semibold transition-colors"
+                         >
+                           <span>Visit</span>
+                           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                         </a>
+                       </div>`
+                    : ''
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Render Compact Table Rows
+     */
+    function renderTableRows(items) {
+      dom.resultsTableBody.innerHTML = items
+        .map((uni) => {
+          const name = escapeHTML(uni.name || 'Unnamed Institution');
+          const rawState = uni['state-province'] ? uni['state-province'].trim() : '';
+          const primaryUrl = Array.isArray(uni.web_pages) && uni.web_pages.length > 0 ? uni.web_pages[0] : '';
+          const domain = Array.isArray(uni.domains) && uni.domains.length > 0 ? uni.domains[0] : '—';
+          const safeHref = primaryUrl.startsWith('http://') || primaryUrl.startsWith('https://')
+            ? escapeHTML(primaryUrl)
+            : primaryUrl
+              ? `https://${escapeHTML(primaryUrl)}`
+              : '';
+
+          return `
+            <tr class="hover:bg-slate-50/90 transition-colors">
+              <td class="py-3.5 px-5 font-semibold text-navy-900">
+                ${name}
+              </td>
+              <td class="py-3.5 px-4">
+                ${
+                  rawState
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHTML(rawState)}</span>`
+                    : `<span class="text-xs text-slate-400">State Not Listed</span>`
+                }
+              </td>
+              <td class="py-3.5 px-4 font-mono text-xs text-slate-600">
+                ${escapeHTML(domain)}
+              </td>
+              <td class="py-3.5 px-5 text-right">
+                ${
+                  safeHref
+                    ? `<div class="inline-flex items-center gap-1.5">
+                         <button
+                           type="button"
+                           onclick="copyToClipboard('${safeHref.replace(/'/g, "\\'")}')"
+                           title="Copy URL"
+                           class="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-navy-900 hover:bg-white transition-colors cursor-pointer"
+                         >
+                           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                         </button>
+                         <a
+                           href="${safeHref}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition-colors"
+                         >
+                           <span>Website</span>
+                           <i data-lucide="external-link" class="w-3 h-3"></i>
+                         </a>
+                       </div>`
+                    : `<span class="text-xs text-slate-400">N/A</span>`
+                }
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Toggle Loading Skeletons
+     */
+    function setLoadingUI(isLoading) {
+      dom.loadingState.classList.toggle('hidden', !isLoading);
+      if (isLoading) {
+        dom.resultsGrid.classList.add('hidden');
+        dom.resultsTableWrapper.classList.add('hidden');
+        dom.emptyState.classList.add('hidden');
+        dom.paginationBar.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Show friendly empty or error state
+     */
+    function showEmptyState(title, desc, actionLabel, actionCallback) {
+      dom.emptyTitle.textContent = title;
+      dom.emptyDesc.textContent = desc;
+      dom.emptyActionBtn.textContent = actionLabel;
+      dom.emptyActionBtn.onclick = actionCallback;
+      dom.emptyState.classList.remove('hidden');
+      lucide.createIcons({ nodes: [dom.emptyState] });
+    }
+
+    /**
+     * Reset keyword & state filters
+     */
+    function resetSecondaryFilters() {
+      state.keywordFilter = '';
+      state.stateFilter = 'ALL';
+      state.currentPage = 1;
+      dom.filterKeyword.value = '';
+      dom.filterState.value = 'ALL';
+      applyFiltersAndRender();
+    }
+
+    /**
+     * Toggle clear button in country input
+     */
+    function toggleClearCountryBtn() {
+      dom.clearCountryBtn.classList.toggle('hidden', dom.countryInput.value.trim() === '');
+    }
+
+    /**
+     * Switch between Grid and Table view modes
+     */
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const isGrid = mode === 'grid';
+
+      dom.viewGridBtn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+        isGrid ? 'bg-white text-navy-900 shadow-xs' : 'text-slate-600 hover:text-navy-900'
+      }`;
+      dom.viewTableBtn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+        !isGrid ? 'bg-white text-navy-900 shadow-xs' : 'text-slate-600 hover:text-navy-900'
+      }`;
+
+      renderCurrentPage();
+    }
+
+    // Event Listeners Setup
+    dom.countryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      loadCountry(dom.countryInput.value);
+    });
+
+    dom.countryInput.addEventListener('input', toggleClearCountryBtn);
+
+    dom.clearCountryBtn.addEventListener('click', () => {
+      dom.countryInput.value = '';
+      toggleClearCountryBtn();
+      dom.countryInput.focus();
+    });
+
+    dom.quickCountryPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        loadCountry(pill.dataset.country);
+      });
+    });
+
+    dom.filterKeyword.addEventListener('input', (e) => {
+      state.keywordFilter = e.target.value;
+      state.currentPage = 1;
+      applyFiltersAndRender();
+    });
+
+    dom.filterState.addEventListener('change', (e) => {
+      state.stateFilter = e.target.value;
+      state.currentPage = 1;
+      applyFiltersAndRender();
+    });
+
+    dom.sortSelect.addEventListener('change', (e) => {
+      state.sortBy = e.target.value;
+      state.currentPage = 1;
+      applyFiltersAndRender();
+    });
+
+    dom.resetFiltersBtn.addEventListener('click', resetSecondaryFilters);
+
+    dom.viewGridBtn.addEventListener('click', () => setViewMode('grid'));
+    dom.viewTableBtn.addEventListener('click', () => setViewMode('table'));
+
+    dom.prevPageBtn.addEventListener('click', () => {
+      if (state.currentPage > 1) {
+        state.currentPage--;
+        renderCurrentPage();
+        window.scrollTo({ top: dom.controlsToolbar.offsetTop - 80, behavior: 'smooth' });
+      }
+    });
+
+    dom.nextPageBtn.addEventListener('click', () => {
+      const totalPages = Math.ceil(state.filteredUniversities.length / state.pageSize);
+      if (state.currentPage < totalPages) {
+        state.currentPage++;
+        renderCurrentPage();
+        window.scrollTo({ top: dom.controlsToolbar.offsetTop - 80, behavior: 'smooth' });
+      }
+    });
+
+    // Initialize Icons & Auto-Load Initial Country on Startup
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      loadCountry('India');
+    });
+  </script>
+</body>
+</html>

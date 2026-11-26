@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dynamic Chessboard</title>
+</head>
+
+<body>
+
+<div id="chessboard"></div>
+
+<script>
+
+    // Apply CSS using JavaScript
+    document.body.style.cssText = `
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #232526, #414345);
+        font-family: Arial;
+    `;
+
+    // Create heading
+    let heading = document.createElement("h1");
+    heading.innerText = "♟ Chess Board";
+    heading.style.cssText = `
+        color: white;
+        text-align: center;
+        margin-bottom: 20px;
+    `;
+
+    // Create main container
+    let container = document.createElement("div");
+    container.style.textAlign = "center";
+
+    // Create chessboard
+    let board = document.getElementById("chessboard");
+
+    board.style.cssText = `
+        display: grid;
+        grid-template-columns: repeat(8, 60px);
+        grid-template-rows: repeat(8, 60px);
+        border: 8px solid #5c3825;
+        box-shadow: 0 10px 30px black;
+    `;
+
+    // Chess pieces
+    let pieces = [
+        ["♜","♞","♝","♛","♚","♝","♞","♜"],
+        ["♟","♟","♟","♟","♟","♟","♟","♟"],
+        ["","","","","","","",""],
+        ["","","","","","","",""],
+        ["","","","","","","",""],
+        ["","","","","","","",""],
+        ["♙","♙","♙","♙","♙","♙","♙","♙"],
+        ["♖","♘","♗","♕","♔","♗","♘","♖"]
+    ];
+
+    // Dynamically create 64 squares
+    for (let row = 0; row < 8; row++) {
+
+        for (let col = 0; col < 8; col++) {
+
+            let square = document.createElement("div");
+
+            // Alternate square colors
+            if ((row + col) % 2 === 0) {
+                square.style.backgroundColor = "#f0d9b5";
+            } else {
+                square.style.backgroundColor = "#b58863";
+            }
+
+            // Apply square CSS
+            square.style.cssText += `
+                width: 60px;
+                height: 60px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 42px;
+                cursor: pointer;
+                box-sizing: border-box;
+                transition: 0.2s;
+            `;
+
+            // Add chess pieces
+            square.innerText = pieces[row][col];
+
+            // Highlight clicked square
+            square.addEventListener("click", function() {
+
+                document.querySelectorAll(".square")
+                    .forEach(s => s.style.outline = "none");
+
+                square.style.outline = "3px solid yellow";
+                square.style.outlineOffset = "-3px";
+
+            });
+
+            square.classList.add("square");
+
+            board.appendChild(square);
+        }
+    }
+
+    container.appendChild(heading);
+    container.appendChild(board);
+
+    document.body.appendChild(container);
+
+</script>
+
+</body>
+</html>
